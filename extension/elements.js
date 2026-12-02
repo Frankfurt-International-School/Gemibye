@@ -1,6 +1,7 @@
 /**
  * elements.js
  * Find all <a> tags in the DOM to locate and remove any links pointing to the AI Search mode (udm=50).
+ * Also removes the 'AI Overview' from the top of the 'All' search tab.
  * MutationObserver ensures dynamically loaded content is also sanitized.
  */
 
@@ -43,10 +44,24 @@ function processNode(node) {
 }
 
 /**
+ * Finds the 'AI Overview' section at the top of the search page by looking
+ * for the 'aimc' subtree data and removes it from the DOM.
+ */
+function removeAIOverview() {
+  const mainContent = document.getElementById("center_col");
+  const aiOverview = mainContent?.previousSibling;
+  const aiMainContent = aiOverview?.querySelector('[data-subtree="aimc"');
+  if (aiMainContent === null || aiMainContent === undefined) {
+    return;
+  }
+  aiOverview?.remove();
+}
+
+/**
  * Initializes the script by cleaning the initial page load and setting up
  * a MutationObserver to watch for newly dynamically loaded content.
  */
-function removeElements() {
+function setupObserver() {
   const googleSearchRegex =
     /^https?:\/\/(?:[a-z0-9-]+\.)*google\.[a-z]{2,3}(?:\.[a-z]{2})?\/.*search.*/i;
   if (googleSearchRegex.test(window.location.href)) {
@@ -55,6 +70,7 @@ function removeElements() {
 
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
+      if (mutation.addedNodes.length === 0) continue;
       for (const node of mutation.addedNodes) {
         if (node.nodeType === Node.ELEMENT_NODE) {
           if (!processNode(node)) {
@@ -62,6 +78,7 @@ function removeElements() {
           }
         }
       }
+      removeAIOverview();
     }
   });
 
@@ -71,4 +88,4 @@ function removeElements() {
   });
 }
 
-removeElements();
+setupObserver();

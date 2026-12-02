@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gemibye",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Remove 'AI Mode' features from Google Search results. Does not remove the 'AI Overview'.",
   "content_scripts": [
     {
